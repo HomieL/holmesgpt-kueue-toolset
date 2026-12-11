@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Test double for kubectl, used by tests/conftest.py.
+#
+# Every call is appended to $KUBECTL_STUB_CALLS. The response is the file of the
+# first route in $KUBECTL_STUB_ROUTES (tab-separated: bash glob, file, exit code)
+# whose glob matches the full argument string. Unmatched calls fail loudly.
+set -u
+
+args="$*"
+printf '%s\n' "$args" >> "$KUBECTL_STUB_CALLS"
+
+while IFS=$'\t' read -r pattern file code; do
+  # shellcheck disable=SC2053  # the pattern is a glob on purpose
+  if [[ "$args" == $pattern ]]; then
+    cat "$file"
+    exit "${code:-0}"
+  fi
+done < "$KUBECTL_STUB_ROUTES"
+
+echo "kubectl stub: no route for: kubectl $args" >&2
+exit 97

@@ -1,0 +1,66 @@
+# Read-only permissions the kueue/core toolset needs.
+#
+# Bind this ClusterRole to the service account HolmesGPT runs as. When Holmes is
+# installed with its Helm chart, prefer `customClusterRoleRules` in
+# deploy/helm-values.yaml instead: the chart adds these rules to its own role.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: holmes-kueue-reader
+  labels:
+    app.kubernetes.io/name: holmesgpt-kueue-toolset
+rules:
+  # Workloads, queues and admission checks (kueue_find_workload, kueue_get_queue_chain)
+  - apiGroups: ["kueue.x-k8s.io"]
+    resources:
+      - workloads
+      - localqueues
+      - clusterqueues
+      - admissionchecks
+      - resourceflavors
+    verbs: ["get", "list"]
+  # Pending-workload ordering (kueue_list_pending_workloads)
+  - apiGroups: ["visibility.kueue.x-k8s.io"]
+    resources: ["clusterqueues/pendingworkloads"]
+    verbs: ["get"]
+  # Pod groups, workload events and namespace labels
+  - apiGroups: [""]
+    resources: ["pods", "events", "namespaces"]
+    verbs: ["get", "list"]
+  # kueue-manager-config, read to see which integrations Kueue manages
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["list"]
+  # Objects kueue_check_queue_label may be asked about. Trim this list to the
+  # integrations you run.
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["get"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "statefulsets"]
+    verbs: ["get"]
+  - apiGroups: ["jobset.x-k8s.io"]
+    resources: ["jobsets"]
+    verbs: ["get"]
+  - apiGroups: ["ray.io"]
+    resources: ["rayjobs", "rayclusters"]
+    verbs: ["get"]
+  - apiGroups: ["kubeflow.org"]
+    resources: ["pytorchjobs", "tfjobs", "mpijobs", "xgboostjobs", "paddlejobs", "jaxjobs"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: holmes-kueue-reader
+  labels:
+    app.kubernetes.io/name: holmesgpt-kueue-toolset
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: holmes-kueue-reader
+subjects:
+  # Change to the service account and namespace HolmesGPT runs as.
+  - kind: ServiceAccount
+    name: holmes
+    namespace: holmes

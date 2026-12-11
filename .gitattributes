@@ -1,0 +1,3 @@
+# Tool scripts run under bash; keep every text file LF on all platforms.
+* text=auto eol=lf
+tests/stubs/kubectl text eol=lf
