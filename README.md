@@ -8,7 +8,6 @@ A [HolmesGPT](https://github.com/HolmesGPT/holmesgpt) toolset that diagnoses why
 | **Engineering** | GPU and batch workload scheduling · quota and cohort borrowing · admission control · Kubernetes troubleshooting for an AI agent · read-only RBAC · reproducible failure scenarios |
 | **Verified** | Every LLM-supplied parameter of every tool is tested with 8 injection payloads; all 48 are rejected before `kubectl` runs ([tests](tests/test_tool_behavior.py)). Six failure scenarios reproduce on a kind cluster with Kueue v0.19 ([evals/](evals/)). |
 | **Run it** | [Install](#install) · [local cluster](#try-it-on-a-local-cluster) · tests: `make test` (no cluster or LLM needed) |
-| **Upstream** | Proposed to HolmesGPT in [PR #2375](https://github.com/HolmesGPT/holmesgpt/pull/2375). It was not reviewed by a maintainer and was closed as stale in December 2026; the toolset is used from this repo. |
 
 A Job that Kueue holds back looks like any other Pending Job: it is suspended, or its
 pods are gated, and nothing useful shows up in pod events. The actual reason sits in
